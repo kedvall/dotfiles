@@ -1,0 +1,150 @@
+# Path to your Oh My Zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
+
+# Set name of the theme to load --- if set to "random", it will
+# load a random theme each time Oh My Zsh is loaded, in which case,
+# to know which specific one was loaded, run: echo $RANDOM_THEME
+# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
+ZSH_THEME=""
+
+# Uncomment the following line if pasting URLs and other text is messed up.
+# DISABLE_MAGIC_FUNCTIONS="true"
+
+# Uncomment the following line to enable command auto-correction.
+# ENABLE_CORRECTION="true"
+
+# Uncomment the following line to display red dots whilst waiting for completion.
+# You can also set it to another string to have that shown instead of the default red dots.
+# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
+# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
+# COMPLETION_WAITING_DOTS="true"
+
+# Uncomment the following line if you want to disable marking untracked files
+# under VCS as dirty. This makes repository status check for large repositories
+# much, much faster.
+# DISABLE_UNTRACKED_FILES_DIRTY="true"
+
+# Uncomment the following line if you want to change the command execution time
+# stamp shown in the history command output.
+# You can set one of the optional three formats:
+# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
+# or set a custom format using the strftime function format specifications,
+# see 'man strftime' for details.
+# HIST_STAMPS="mm/dd/yyyy"
+
+# Which plugins would you like to load?
+# Standard plugins can be found in $ZSH/plugins/
+# Custom plugins may be added to $ZSH_CUSTOM/plugins/
+plugins=(
+  git
+  brew
+  docker
+  starship
+  direnv
+  herdr
+  kubectl
+  ssh
+  sudo
+  uv
+  z
+)
+
+source $ZSH/oh-my-zsh.sh
+
+# User configuration
+
+# Preferred editor for local and remote sessions
+if [[ -n $SSH_CONNECTION ]]; then
+  export EDITOR='vim'
+else
+  export EDITOR='nvim'
+fi
+
+# Aliases
+alias zconf="nvim ~/.zshrc && source ~/.zshrc"
+alias sshconf="nvim ~/.ssh/config"
+alias gs="git status"
+alias py="python"
+alias pt="pytest"
+alias ktx="kubectx"
+alias kns="kubens"
+alias pk="prek run --all-files"
+alias gup="git checkout main && git pull && git fetch --prune"
+alias eth="$ZSH_CUSTOM/reset-eth.sh"
+alias tc="talosctl"
+alias tf="terraform"
+alias apb="ansible-playbook"
+
+# Configs, tools, and PATH modifications
+export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
+source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh  # ZSH auto suggestions
+source "$HOME/.cargo/env"  # Cargo
+
+# terraform autocompletion (terraform's built-in completion; `tf` alias inherits it)
+autoload -U +X bashcompinit && bashcompinit
+complete -o nospace -C /opt/homebrew/bin/terraform terraform tf
+
+# Gitlab URI for uv
+export GITLAB="https://gitlab.com/api/v4/groups/8077510/-/packages/pypi/simple/"
+
+# Pycharm launcher
+function launch_editor() {
+    if [ "$2" != "" ]
+    then
+        $1 $2
+    elif [[ "$PWD" = */dev ]]  # Current dir is ~/dev, probably a mistake
+    then
+        if read -q "opendev?Current dir is ~/dev. Open IDE in ~/dev dir? Y/N: "
+        then
+            $1 .
+        else
+            echo
+        fi
+    else
+        $1 .
+    fi
+}
+ 
+function pc() {
+    launch_editor pycharm1 "${1}"
+}
+
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=(/Users/kedvall/.docker/completions $fpath)
+fpath=("$HOME/.codex/completions" $fpath)
+
+
+[[ ! -f ~/.kubecm ]] || source ~/.kubecm
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# Set startup dir
+cd $HOME/dev/
+
+# 1password plugins
+source /Users/kedvall/.config/op/plugins.sh
+
+# STM32CubeMX — CLion reads this to locate the configurator
+export STM32CubeMX_PATH=/Applications/STMicroelectronics/STM32CubeMX.app/Contents/Resources
+
+# QMK on RP2040 boards: build, wait for the board in BOOTSEL (double-tap RESET), flash it. Replaces `qmk flash`,
+# which needs the RPI-RP2 drive to mount; picotool talks to the bootloader directly. Arguments go to `qmk compile`
+# (e.g. pf -kb other_board -km kedvall); with none, it builds the default keyboard from `qmk config`.
+picotool-flash() {
+  qmk compile "$@" || return
+  local uf2=$(ls -t ~/dev/qmk_userspace/*.uf2 | head -1) # the build just copied its .uf2 here
+  echo "Flashing ${uf2:t}: double-tap RESET on the board..."
+  until picotool info >/dev/null 2>&1; do sleep 0.5; done
+  picotool load -x "$uf2"
+}
+alias pf=picotool-flash
+
+# pnpm
+export PNPM_HOME='/Users/kedvall/Library/pnpm'
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end

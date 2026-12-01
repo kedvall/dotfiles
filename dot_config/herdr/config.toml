@@ -1,0 +1,18 @@
+onboarding = false
+[ui]
+agent_panel_sort = "spaces"
+show_agent_labels_on_pane_borders = false
+
+[ui.toast]
+delivery = "system"
+
+# Colemak-DH N E I O (the right home row) are the keyboard's NAV arrows: ← ↓ ↑ →, and every move uses them.
+# Ctrl+Opt avoids AeroSpace, which uses Opt alone. Panes are stacked on the vertical monitor, so up/down move
+# between panes and left/right switch tabs; side-by-side panes are the prefix + N / O.
+[keys]
+focus_pane_up = ["ctrl+alt+i"]
+focus_pane_down = ["ctrl+alt+e"]
+focus_pane_left = ["prefix+n"]
+focus_pane_right = ["prefix+o"]
+previous_tab = ["ctrl+alt+n"]
+next_tab = ["ctrl+alt+o"]
