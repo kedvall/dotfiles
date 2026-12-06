@@ -1,0 +1,14 @@
+[user]
+	name = kedvall
+	email = kanyon@life-foundry.com
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPsWogDbByp9DNTonwqSumCx6bS04yiYbvGtp2Ap6PLX
+[color]
+	ui = auto
+[pager]
+	branch = false
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+[commit]
+	gpgsign = true
