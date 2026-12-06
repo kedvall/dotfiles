@@ -1,0 +1,8 @@
+theme = One Half Dark
+window-save-state = always
+unfocused-split-opacity = 1
+
+# Cmd+Opt+I opened the terminal inspector by accident: it's herdr's Ctrl+Opt+I (pane up) with a home-row Cmd mixed in.
+# The inspector is still in Ghostty's menu.
+keybind = super+alt+i=unbind
+

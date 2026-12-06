@@ -16,3 +16,20 @@ focus_pane_left = ["prefix+n"]
 focus_pane_right = ["prefix+o"]
 previous_tab = ["ctrl+alt+n"]
 next_tab = ["ctrl+alt+o"]
+# herdr's own split is always 50/50, so the prefix + - key runs a custom split instead. --ratio is the share the
+# original pane keeps, so 0.8 gives the new pane a fifth. Key commands get HERDR_ACTIVE_PANE_ID, not HERDR_PANE_ID,
+# so --current would find no pane.
+split_horizontal = ["prefix+shift+minus"]
+
+[[keys.command]]
+key = "prefix+minus"
+type = "shell"
+command = "\"$HERDR_BIN_PATH\" pane split --pane \"$HERDR_ACTIVE_PANE_ID\" --direction down --ratio 0.8 --focus"
+description = "split below, new pane 1/5 height"
+
+# Sent by a key on the Sofle (its far-right top key)
+[[keys.command]]
+key = "ctrl+alt+y"
+type = "shell"
+command = "\"$HOME/.config/herdr/copy-last-output.sh\""
+description = "copy the last command and its output"

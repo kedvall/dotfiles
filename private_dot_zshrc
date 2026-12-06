@@ -70,7 +70,6 @@ alias ktx="kubectx"
 alias kns="kubens"
 alias pk="prek run --all-files"
 alias gup="git checkout main && git pull && git fetch --prune"
-alias eth="$ZSH_CUSTOM/reset-eth.sh"
 alias tc="talosctl"
 alias tf="terraform"
 alias apb="ansible-playbook"
@@ -87,27 +86,26 @@ complete -o nospace -C /opt/homebrew/bin/terraform terraform tf
 # Gitlab URI for uv
 export GITLAB="https://gitlab.com/api/v4/groups/8077510/-/packages/pypi/simple/"
 
-# Pycharm launcher
+# JetBrains IDEs: pc / cl [path...] opens the paths given, or else the current directory. Opening ~/dev itself is
+# usually a mistake, so that asks first. pycharm and clion are JetBrains Toolbox's scripts (PATH in ~/.zprofile).
 function launch_editor() {
-    if [ "$2" != "" ]
-    then
-        $1 $2
-    elif [[ "$PWD" = */dev ]]  # Current dir is ~/dev, probably a mistake
-    then
-        if read -q "opendev?Current dir is ~/dev. Open IDE in ~/dev dir? Y/N: "
-        then
-            $1 .
+    local ide=$1; shift
+    if (( $# )); then
+        $ide "$@"
+    elif [[ "$PWD" = */dev ]]; then
+        if read -q "?Current dir is ~/dev. Open IDE in ~/dev dir? Y/N: "; then
+            echo
+            $ide .
         else
             echo
         fi
     else
-        $1 .
+        $ide .
     fi
 }
- 
-function pc() {
-    launch_editor pycharm1 "${1}"
-}
+
+function pc() { launch_editor pycharm "$@" }
+function cl() { launch_editor clion "$@" }
 
 # The following lines have been added by Docker Desktop to enable Docker CLI completions.
 fpath=(/Users/kedvall/.docker/completions $fpath)
@@ -120,8 +118,8 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-# Set startup dir
-cd $HOME/dev/
+# Start in ~/dev, unless the shell was opened somewhere on purpose (chezmoi cd, a pane split in another directory)
+[[ $PWD == $HOME ]] && cd $HOME/dev
 
 # 1password plugins
 source /Users/kedvall/.config/op/plugins.sh
