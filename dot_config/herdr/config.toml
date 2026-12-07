@@ -6,6 +6,10 @@ show_agent_labels_on_pane_borders = false
 [ui.toast]
 delivery = "system"
 
+# New tabs, panes and workspaces start fresh in ~/dev instead of following the focused pane's directory
+[terminal]
+new_cwd = "~/dev"
+
 # Colemak-DH N E I O (the right home row) are the keyboard's NAV arrows: ← ↓ ↑ →, and every move uses them.
 # Ctrl+Opt avoids AeroSpace, which uses Opt alone. Panes are stacked on the vertical monitor, so up/down move
 # between panes and left/right switch tabs; side-by-side panes are the prefix + N / O.
